@@ -132,7 +132,7 @@ The tier rows are over all 22 cases (see the note above that table).
 This comparison was not pre-registered. `question.md` was written at
 21:06 UTC (22:06 local) on 23 Oct. That is after all three frontier runs had
 finished: their results files are stamped at the end of each run, at 20:27,
-20:49 and 21:05 UTC. The only thing registered before this posting lane ran
+20:49 and 21:05 UTC. The only thing registered before this posting step ran
 was its kill clause: no posting if any post-cutoff cell failed to re-derive
 within 0.01, or if a results file disagreed with the case set.
 
@@ -140,7 +140,7 @@ within 0.01, or if a results file disagreed with the case set.
 
 No reruns. No local-model rows beyond gemma's format-floor line:
 `qwen3-8b-ctx24k` and `llama31-ctx16k` were stopped by host memory pressure on
-23 Oct, and rerunning them is GPU work, outside this lane. No new cases.
+23 Oct, and rerunning them is GPU work, outside this posting. No new cases.
 
 ## Reopen threshold
 

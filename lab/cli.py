@@ -64,7 +64,7 @@ def main(argv=None):
         if not ok:
             print(f"refused: {why}", file=sys.stderr)
             return 2
-        print(f"run: method '{a.method}' has no runner wired into lab/ yet; the lane that owns it adds one and writes a new "
+        print(f"run: method '{a.method}' has no runner wired into lab/ yet; the investigation that owns it adds one and writes a new "
               f"results file (never overwrites), recording the prediction commit", file=sys.stderr)
         return 3
     return 1

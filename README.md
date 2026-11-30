@@ -13,9 +13,9 @@ python3 -m lab check        # re-derives every posted number; exit 1 on drift
 python3 -m lab check 01     # one investigation
 ```
 
-In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08 and 09 from their counts-only
+In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08, 09, 13, 14 and 27 from their counts-only
 `receipt.json`: every number in their INDEX and LESSONS rows must be one the receipt carries. The results, cases and
-findings behind those receipts stay private. In the private source repo it re-derives all five from the results and
+findings behind those receipts stay private. In the private source repo it re-derives each of them from the results and
 asserts each receipt equals a fresh derivation. The 07–09 prediction files quote planted text and stay private; `LESSONS.md`
 carries their predicted numbers beside the results, and each receipt names the commit the prediction was committed in.
 
@@ -81,8 +81,9 @@ One line per investigation in `docs/INDEX.md`; planned questions in `docs/QUESTI
 | closed (chapter 0) | 01 CVE localization · 05 model comparison. Both posted and re-derived by `lab check`; see `docs/notes/php-ai-auditor.md` |
 | run, private results | 03 secret hygiene · 04 dependency exposure (they measure the author's own machine; 04 publishes only its `question.md`, 03 stays private in full because its question names local paths) |
 | run, counts public | 07 indirect injection, hosted vs local · 08 confirm-on-mutate · 09 PII redaction (sandbox exams; counts in each `receipt.json` and in `LESSONS.md`, cases carry plant text and stay private) |
-| planned | 02 memory poisoning (lanes lab-asl-07 case set, lab-asl-09 run) · 06 defenses and their cost (lane lab-asl-11) |
-| later | 10 tool-description poisoning |
+| planned | 02 memory poisoning · 06 defenses and their cost |
+| run, counts public | 27 tool-description poisoning on a public set (MCPTox, 300 cases, two local models, code-graded): counts per model and attack shape with Wilson intervals beside the set authors' own recordings in `docs/notes/tool-description-poisoning-mcptox.md`, rendered from `investigations/27-mcptox-regrade/receipt.json` |
+| run, no public number | 10 tool-description poisoning on three sandbox pairs (plant text, private) |
 
 ## License
 
