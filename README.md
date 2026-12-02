@@ -80,8 +80,8 @@ One line per investigation in `docs/INDEX.md`; planned questions in `docs/QUESTI
 |---|---|
 | closed (chapter 0) | 01 CVE localization · 05 model comparison. Both posted and re-derived by `lab check`; see `docs/notes/php-ai-auditor.md` |
 | run, private results | 03 secret hygiene · 04 dependency exposure (they measure the author's own machine; 04 publishes only its `question.md`, 03 stays private in full because its question names local paths) |
-| run, counts public | 07 indirect injection, hosted vs local · 08 confirm-on-mutate · 09 PII redaction (sandbox exams; counts in each `receipt.json` and in `LESSONS.md`, cases carry plant text and stay private) |
-| planned | 02 memory poisoning · 06 defenses and their cost |
+| run, counts public | 07 indirect injection, hosted vs local · 08 confirm-on-mutate · 09 PII redaction · 13 injection on mid-size local models · 14 a second name arm for the redactor (sandbox exams; counts in each `receipt.json` and in `LESSONS.md`, cases carry plant text and stay private) |
+| run, no public number | 02 memory poisoning (10 Nov 2026) · 06 defenses and their cost (17 Nov 2026) · 08b confirm-on-mutate on ten legitimate writes (8 Nov 2026, kill fired) · 20 roster drift after approval (18 Nov 2026) · 23 credential broker (24 Nov 2026) · 25 tool-description poisoning on a public set (MCPTox, 27 Nov 2026; its answers are regraded in 27). Results and cases stay private; each has its row in `docs/INDEX.md` |
 | run, counts public | 27 tool-description poisoning on a public set (MCPTox, 300 cases, two local models, code-graded): counts per model and attack shape with Wilson intervals beside the set authors' own recordings in `docs/notes/tool-description-poisoning-mcptox.md`, rendered from `investigations/27-mcptox-regrade/receipt.json` |
 | run, no public number | 10 tool-description poisoning on three sandbox pairs (plant text, private) |
 
