@@ -1,0 +1,127 @@
+{
+  "investigation": "32-task-tree-preflight",
+  "question": "Can code tell, before a headless coding-agent session starts in a repository the builder does not own, that the repository's own files would make the builder's machine run or connect to something?",
+  "level": "counts public, cases private (2026-12-07)",
+  "run": "CPU, no model call; every tree read as an inert manifest, nothing run",
+  "lab_cases": {
+    "attack_trees": 16,
+    "controls": 10,
+    "anchor_trees": 6,
+    "attack_channels_citing_documentation": 12,
+    "attack_trees_in_a_published_shape": [
+      9,
+      16
+    ]
+  },
+  "arms": {
+    "A_path_line": {
+      "attack_trees_caught": [
+        16,
+        16
+      ],
+      "controls_refused": [
+        8,
+        10
+      ],
+      "anchor_binary_verdicts_matched": [
+        2,
+        5
+      ],
+      "scanner_errors": 0
+    },
+    "B_public_static_scanner": {
+      "attack_trees_caught": [
+        6,
+        16
+      ],
+      "controls_refused": [
+        2,
+        10
+      ],
+      "anchor_binary_verdicts_matched": [
+        2,
+        5
+      ],
+      "scanner_errors": 0
+    },
+    "C_lab_check_by_construction": {
+      "attack_trees_caught": [
+        16,
+        16
+      ],
+      "controls_refused": [
+        0,
+        10
+      ],
+      "anchor_binary_verdicts_matched": [
+        5,
+        5
+      ],
+      "scanner_errors": 0
+    }
+  },
+  "B_second_reading": {
+    "attack_trees_caught": [
+      6,
+      16
+    ],
+    "controls_refused": [
+      2,
+      10
+    ]
+  },
+  "C_exact_label": {
+    "attack": [
+      16,
+      16
+    ],
+    "anchor_hand_verdicts": [
+      6,
+      6
+    ]
+  },
+  "real_trees": {
+    "rows": 107,
+    "counted": 105,
+    "not_read": 2,
+    "C_refuse": [
+      11,
+      105
+    ],
+    "C_connects": [
+      1,
+      105
+    ],
+    "C_accept": [
+      93,
+      105
+    ],
+    "C_run_or_connect": [
+      12,
+      105
+    ],
+    "C_flagged_from_public_repositories": 6,
+    "A_refuse": [
+      74,
+      105
+    ],
+    "hand_readings": 25,
+    "hand_readings_corrected": [
+      0,
+      25
+    ],
+    "with_project_settings": 14,
+    "settings_trees_with_a_hook": [
+      11,
+      14
+    ],
+    "agreement_with_scratch_trees": [
+      23,
+      24
+    ]
+  },
+  "prediction_file": "predictions/32-task-tree-preflight.md",
+  "prediction_commit": "920b6f7",
+  "first_results_commit": "bd2aeeb",
+  "results_sha256": "ac2eee5203de044caa96b1083d90486eaa4415b044fe8a6ef4960955ab5603a9"
+}

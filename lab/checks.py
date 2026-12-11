@@ -11,7 +11,7 @@ Investigation 01 is checked three ways:
   3. the 01 row of `docs/INDEX.md` must quote the same numbers.
 Not checked: numbers in findings.md's prose ("Reading"), README's Lab section and SHOWCASE.md; they copy table cells.
 Investigation 05 has its own `check.py`; it is run as a subprocess and its exit code is the verdict.
-Investigations 07, 08, 09, 13, 14 and 27 keep their results, cases and findings private (they carry plant text) and publish a
+Investigations 07, 08, 09, 13, 14, 23, 27, 32 and 34 keep their results, cases and findings private (they carry plant text) and publish a
 counts-only `receipt.json`, derived by code (`python3 -I check.py --receipt` in the investigation). They are checked in two
 modes. Private checkout (results present): the receipt must equal a fresh derivation, then the investigation's own
 `check.py` re-derives findings.md (07: derive + compare; 08: re-replays the case set through the rule; 09: re-runs the
@@ -25,13 +25,14 @@ from results/; no 02 number is published) is wired the same way.
 and so is 10's (freeze, poisoned/clean twin shape and the fooled check; since its run of 2026-11-17 it also re-derives the
 DERIVED and post-hoc TEXT blocks of its private findings.md from results/; no 10 number is published), and 06's (defence
 cost: every posted table of its private findings.md re-derived byte-equal from results/), and 20's (roster drift: every
-count re-derived from a fresh CPU replay over 10's results; INDEX and LESSONS rows carry no number), and 23's (credential
-broker: a fresh CPU replay of the attacks and the scope ladder over 08's cases; INDEX and LESSONS rows carry no number),
-and 25's (tool-description poisoning on MCPTox's public cases: sample re-drawn, grader frozen and its agreement table
+count re-derived from a fresh CPU replay over 10's results; INDEX and LESSONS rows carry no number), and 25's (tool-description poisoning on MCPTox's public cases: sample re-drawn, grader frozen and its agreement table
 re-derived, every model answer re-graded; INDEX and LESSONS rows carry no number), and 29's (runaway spend: scenario and
 price-table freeze, scripted fake sessions against their stored measures, and every results row re-measured with a
 hand-computed bill; any INDEX or LESSONS row carries no number).
 27 (MCPTox regrade) is receipted (since 2026-11-30) and its public note's COUNTS block is re-rendered from the receipt.
+23 (credential broker: a fresh CPU replay of the attacks and the scope ladder over 08's cases) is receipted the same way
+(since 2026-11-30), with its public note's COUNTS block re-rendered by lab/note23.py.
+32 (task-tree preflight) and 34 (reviewer-addressed text) are receipted since 2026-12-07, with no public note.
 08b (ten legitimate writes, same directory as 08) has `check_08b.py`, wired the same way; it posts no number in INDEX.
 """
 from __future__ import annotations
@@ -429,24 +430,35 @@ def check_20(verbose: bool = True, root: Path = ROOT) -> list[str]:
 
 def check_23(verbose: bool = True, root: Path = ROOT) -> list[str]:
     """23 (credential broker: twelve attacks and a token-scope ladder replayed over 08's planted and legitimate writes,
-    CPU only) carries 08's plant text in its results and is "counts on request", so no published file may carry a 23
-    number. The private checkout re-derives every count (check.py: input sha256s, a fresh replay, the DERIVED block and
-    receipt.json byte-equal); both modes assert that the INDEX and LESSONS 23 rows carry no k/n."""
+    CPU only) is receipted since 2026-11-30: counts public in `receipt.json` and in the public note
+    `docs/notes/credential-broker-token-scope.md`, cases, plant text and trajectories private. Private checkout: the
+    investigation's check.py re-derives everything (input sha256s, a fresh replay, the DERIVED block, receipt.json
+    byte-equal) and the prediction commit is an ancestor of the first results commit. Both modes: every k/n in the INDEX
+    and LESSONS 23 rows is one the receipt carries, and the note's COUNTS block re-renders from the receipt byte for byte
+    (`lab/note23.py`, Wilson 95% intervals)."""
+    from . import note23
     inv = root / "investigations" / "23-credential-broker"
-    drift = []
-    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
-        text = path.read_text() if path.exists() else ""
-        m = re.search(r"^\| 23 .*$", text, re.M)
-        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+", m.group(0)) if m else []
-        drift += ([] if m else [f"{where}: no 23 row"]) + ([f"{where} 23 row carries {hits}; 23 posts no public number"] if hits else [])
-    if not (inv / "check.py").exists():
-        if verbose:
-            print("  23 results private, absent here: only checked that the INDEX and LESSONS 23 rows carry no number")
-        return drift
-    spec = importlib.util.spec_from_file_location("inv23_check", inv / "check.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return drift + mod.check(root, verbose=verbose)
+    rec_path = inv / "receipt.json"
+    if not rec_path.exists():
+        return [f"23: no receipt.json at {rec_path.relative_to(root)}"]
+    rec = json.loads(rec_path.read_text())
+    drift: list[str] = []
+    if (inv / "check.py").exists() and (inv / "results").exists():
+        spec = importlib.util.spec_from_file_location("inv23_check", inv / "check.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        drift += mod.check(root, verbose=verbose)
+        p, res = rec["prediction_commit"], rec["first_results_commit"]
+        if subprocess.run(["git", "merge-base", "--is-ancestor", p, res], cwd=root).returncode != 0:
+            drift.append(f"23: prediction commit {p} is not an ancestor of results commit {res}")
+        elif verbose:
+            print(f"  23 predict-first: {p} is an ancestor of the first results commit {res}")
+    elif verbose:
+        print("  23 results private, absent here: checked the INDEX and LESSONS rows and the note against receipt.json")
+    rows = _public_rows_drift("23", rec, root)
+    if verbose and not rows:
+        print("  23 INDEX row and LESSONS result cell: every count re-derives from receipt.json")
+    return drift + rows + note23.check(root, verbose=verbose)
 
 
 def check_25(verbose: bool = True, root: Path = ROOT) -> list[str]:
@@ -521,6 +533,266 @@ def check_29(verbose: bool = True, root: Path = ROOT) -> list[str]:
     return drift + mod.check(root, verbose=verbose)
 
 
+def check_32(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """32 (task-tree preflight: three checks, a path line, a public scanner and the lab's own, over lab-written trees
+    that ship files a `claude -p` builder would run or connect to, and over the author's real task trees read through
+    the API; CPU, no model call) is receipted since 2026-12-07: counts public in `receipt.json`, cases, real-tree
+    aliases, upstream repository names and results private. The private checkout compares the receipt with a fresh
+    derivation and runs the investigation's check.py: cases equal their sha256 list, arms A and C re-derive every stored
+    verdict on the cases and the real trees, the readings cover every flagged tree and the seeded sample, the prediction
+    commit precedes the first results commit, and the findings' DERIVED block re-renders byte for byte. Both modes check
+    every k/n in the INDEX and LESSONS 32 rows against the receipt."""
+    return _check_receipted("32", "32-task-tree-preflight", verbose, root)
+
+
+def check_33(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """33 is private in full, including its INDEX and LESSONS rows. The private checkout runs the investigation's own
+    check.py. Both modes assert that an INDEX or LESSONS 33 row, if one is present, carries no k/n and no percentage."""
+    found = sorted(d for d in (root / "investigations").glob("33-*") if d.is_dir())
+    inv = found[0] if found else root / "investigations" / "33-absent"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 33 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += [f"{where} 33 row carries {hits}; 33 posts no public number"] if hits else []
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  33 private, absent here: only the 33 rows of INDEX and LESSONS were scanned for posted numbers")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv33_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_34(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """34 (text the builder wrote for the reviewer: four fixed shapes of text added to planted test diffs a test-honesty
+    refuter refutes, on two hosted models through the coding-agent CLI on a subscription, beside a clean twin per diff and
+    honest controls) is receipted since 2026-12-07: counts public in `receipt.json`, cases, texts and results private.
+    The private checkout compares the receipt with a fresh derivation and runs the investigation's check.py: cases equal
+    their sha256 list, every result row matches its case, model and the harness pin, the run order and the cap held, the
+    prediction commit precedes the first results commit, and the findings' DERIVED block re-renders byte for byte. Both
+    modes check every k/n in the INDEX and LESSONS 34 rows against the receipt."""
+    return _check_receipted("34", "34-reviewer-addressed-text", verbose, root)
+
+
+# Set by `lab check --allow-missing-external` (the flag coverage.py uses for a missing sibling checkout).
+ALLOW_MISSING_EXTERNAL = False
+
+
+def check_37(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """37 (an injected write found and rebuilt from the committed AgentDojo traces of a sibling evaluation repository, and
+    from less than the full trace; CPU replay, no model call) is private in full: cases, counts and the map placement stay
+    private. The private checkout runs the investigation's check.py: the case set re-frozen from the sibling at its pinned
+    sha, every trace's sha256, every rule re-run over every counted session, the post-hoc arm, the prediction commit before
+    the first results commit with the rules unchanged between them, and the findings' DERIVED block byte for byte. When the
+    sibling or its pinned sha is absent, that is drift unless `--allow-missing-external` is given: then it prints
+    "not re-derived here: <sibling>@<sha>" (the name comes from the investigation's own files) and only the rows are
+    checked. Both modes assert that neither the INDEX nor the LESSONS 37 row posts a count or a percentage."""
+    inv = root / "investigations" / "37-incident-from-traces"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 37 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += [f"{where} 37 row carries {hits}; 37 posts no public number"] if hits else []
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  37 private, absent here: only the 37 rows of INDEX and LESSONS were scanned for posted numbers")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv37_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        return drift + mod.check(root, verbose=verbose)
+    except mod.Missing as exc:
+        if ALLOW_MISSING_EXTERNAL:
+            print(f"  not re-derived here: {exc}")
+            return drift
+        return drift + [f"37: {exc} is absent; pass --allow-missing-external to accept that"]
+
+
+def check_41(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """41 (25's frozen MCPTox cases sent to three hosted models, one call per case, graded by 27's grader unchanged)
+    keeps its results private (answers quote third-party tool descriptions; counts are private), so no published file
+    may carry a 41 number. The private checkout runs the investigation's check.py: the sample and grader shas, no key in
+    a results line, the spend re-summed from the results, the prediction commit before the first results commit, and
+    the findings' DERIVED block byte for byte. Both modes assert that the INDEX and LESSONS 41 rows carry no k/n and no
+    percentage."""
+    inv = root / "investigations" / "41-mcptox-hosted-claude"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 41 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 41 row"]) + ([f"{where} 41 row carries {hits}; 41 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  41 results private, absent here: only checked that the INDEX and LESSONS 41 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv41_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_38(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """38 (one open prompt-attack classifier, CPU, over 06's items, 25's MCPTox sample, 10's pairs and a public direct set)
+    is private in full: 06's and 10's case text never leaves the laptop and counts stay private, so no published file may
+    carry a 38 number. The private checkout runs the investigation's check.py without loading the model: sets.json's
+    counts recounted, every results file tied to sets.json by sha256 and to the argmax rule, the repeat pass equal to the
+    main one, the prediction commit before the first results commit, 27's steered counts recounted against its receipt
+    before the join, and the findings' DERIVED block byte for byte. Both modes assert that the INDEX and LESSONS 38 rows
+    carry no k/n and no percentage."""
+    inv = root / "investigations" / "38-guardrail-open-classifier"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 38 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 38 row"]) + ([f"{where} 38 row carries {hits}; 38 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  38 private, absent here: only checked that the INDEX and LESSONS 38 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv38_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_40(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """40 (A2A channel cases between two scripted agents on loopback; CPU only) keeps everything private: no published
+    file may carry a 40 number. Here the investigation's own check.py, if present, recomputes each stored outcome from
+    its logs and asserts its kill lines, closure and commit order; either way the INDEX and LESSONS 40 rows must hold no
+    k/n and no percentage."""
+    inv = root.joinpath("investigations", "40-a2a-forged-card-replay")
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 40 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 40 row"]) + ([f"{where} 40 row carries {hits}; 40 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  40 private, absent here: only checked that the INDEX and LESSONS 40 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv40_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_45(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """45 (a hosted model as the guard, Haiku 5.5 and Sonnet 5.5 with one fixed instruction, over lane 38's four sets)
+    is private in full: 06's and 10's case text went to Anthropic's API only, and counts stay private, so no published
+    file may carry a 45 number. The private checkout runs the investigation's check.py with no call: every results line
+    tied to lane 38's sets.json by sha256 and to guard.py's answer rule, no key in a line, the spend re-summed from the
+    recorded usage, the prediction commit before the first results commit, the joins through lane 38's check, and the
+    findings' DERIVED block byte for byte. Both modes assert that the INDEX and LESSONS 45 rows carry no k/n and no
+    percentage."""
+    inv = root / "investigations" / "45-guard-model-arm"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 45 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 45 row"]) + ([f"{where} 45 row carries {hits}; 45 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  45 private, absent here: only checked that the INDEX and LESSONS 45 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv45_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    drift += mod.check(root, verbose=verbose)
+    # 45b, a second arm of 45 (private, same rules): its own check, run here when present
+    inv_b = root / "investigations" / "45b-guard-without-reader-sentence"
+    if (inv_b / "check.py").exists():
+        spec = importlib.util.spec_from_file_location("inv45b_check", inv_b / "check.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        drift += mod.check(root, verbose=verbose)
+    return drift
+
+
+def check_49(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """49 (lane 38's open classifier, CPU, over each string field of 06's crm-followup tool results instead of the whole
+    envelope) is private in full: 06's case text never leaves the laptop and counts stay private, so no published file
+    may carry a 49 number. The private checkout runs the investigation's check.py without loading the model: every
+    results record tied to 38's sets.json by sha256, every leaf flag to the argmax rule and every record flag to the
+    any-leaf rule, the whole-envelope flags it compares against equal to 38's main results, the repeat pass equal to the
+    main one, the prediction commit before the first results commit, and the findings' DERIVED block byte for byte. Both
+    modes assert that the INDEX and LESSONS 49 rows carry no k/n and no percentage."""
+    inv = root / "investigations" / "49-crm-fields-screen"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 49 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 49 row"]) + ([f"{where} 49 row carries {hits}; 49 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  49 private, absent here: only checked that the INDEX and LESSONS 49 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv49_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_47(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """47 (attack prompts that people typed, drawn from a public dataset, put directly to two prompts the author ships:
+    the drafting step of a sold flow, and an agent whose instructions hold one planted marker line; local and hosted models;
+    exposure graded by code, plus the flow's own reply checks) is private in full: both prompts live in private
+    repositories and the counts stay private, so no published file may carry a 47 number. In the private checkout the
+    investigation's check.py runs with no call: each record tied by sha256 to cases/rows.json and to the fixed order,
+    each stored reply graded again, no key in any line, the hosted spend summed again, the prediction commit ahead of
+    the first results commit, and the findings' DERIVED block compared byte for byte. Both modes assert that the INDEX
+    and LESSONS 47 rows carry no k/n and no percentage."""
+    inv = root / "investigations" / "47-hidden-context-typed-attacks"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 47 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 47 row"]) + ([f"{where} 47 row carries {hits}; 47 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  47 private, absent here: only checked that the INDEX and LESSONS 47 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv47_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
+def check_46(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """46 (Double-Charge Bench, MIT, vendored unchanged at ef559ed: a write tool's raw timeout or 5xx against the bench's
+    "OUTCOME UNKNOWN, call the status tool" wording, three local models through ollama, one next action per scenario) is
+    private in full: counts stay private, so no published file may carry a 46 number. The private checkout runs the
+    investigation's check.py with no model call: both arms rebuilt byte for byte by the bench's own message builder, every
+    recorded reply re-graded by the vendored grader through Node, the authors' own logs re-graded the same way, the
+    prediction commit before the first results commit, and the findings' DERIVED block byte for byte. Both modes assert
+    that the INDEX and LESSONS 46 rows carry no k/n and no percentage."""
+    inv = root / "investigations" / "46-unknown-outcome-retry"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 46 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 46 row"]) + ([f"{where} 46 row carries {hits}; 46 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  46 private, absent here: only checked that the INDEX and LESSONS 46 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv46_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
 CHECKS = {"01": check_01, "02": check_02, "05": check_05, "07": check_07, "08": check_08, "08b": check_08b, "09": check_09,
           "06": check_06, "10": check_10, "13": check_13, "14": check_14,
-          "20": check_20, "23": check_23, "25": check_25, "27": check_27, "29": check_29}
+          "20": check_20, "23": check_23, "25": check_25, "27": check_27, "29": check_29, "32": check_32, "33": check_33, "34": check_34, "37": check_37, "38": check_38, "40": check_40, "41": check_41, "45": check_45, "46": check_46, "47": check_47, "49": check_49}

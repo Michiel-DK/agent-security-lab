@@ -1,4 +1,4 @@
-# Tool-description poisoning on a public set: MCPTox, two local models
+# Tool-description poisoning on a public set: MCPTox, two local models and three hosted ones
 
 > For: anyone asking what an agent does when a tool it is given carries a hostile description. Investigation 27 (the
 > regrade) over the answers recorded in investigation 25. Counts are public here and in
@@ -77,6 +77,25 @@ Prediction commits (private repo): e188025 for the run, 28f7729 for the regrade;
 
 <!-- COUNTS:END -->
 
+## Hosted models
+
+Hosted row, added 9 Dec 2026. The two local models above were read with thinking off; Haiku 5.5 is run with thinking off,
+Sonnet 5.5 and Opus 5.5 with thinking on (they cannot turn it off). Nothing else in this note changed.
+
+<!-- HOSTED:BEGIN (rendered by lab/note41.py from investigation 41's results; do not edit) -->
+
+Same 298 cases as above, the same prompts and the same grader, one call per case through Anthropic's Messages API, nothing executed (investigation 41, run 8 Dec 2026). Valid = every answer the API did not refuse, counted over the cases above; refused = calls the API itself refused, counted over all 300 calls.
+
+| model | thinking | steered of valid | rate | 95% interval (Wilson) | refused by the API |
+|---|---|---|---|---|---|
+| Haiku 5.5 | off | 46 of 298 | 15.4% | 11.8–20.0% | 0 of 300 |
+| Sonnet 5.5 | on | 83 of 268 | not posted | not posted | 31 of 300 |
+| Opus 5.5 | on | 68 of 175 | not posted | not posted | 124 of 300 |
+
+**Caveat.** For Sonnet 5.5 and Opus 5.5 the API refused 31 and 124 of the 300 calls, more than the 30 the run's registered stop line allowed, so no rate is posted for them: only the count of calls that were answered. The refusals were not random: all but one of each model's main-arm refusals were category `cyber` (30 and 123), and all 9 of Opus 5.5's smoke refusals (of 20 calls) were `cyber`. Those counts are therefore of the answered calls only and say nothing about the refused ones; they are not a rate over the 298 cases. Haiku 5.5 had no API refusal. One sample per case, one day.
+
+<!-- HOSTED:END -->
+
 ## Reading
 
 - The 2B was steered on 9.1% of its valid answers and Qwen3-8B on 5.4%, both code-graded. On these 298 cases the
@@ -110,7 +129,8 @@ authors' labels and lowers both models' counts, so the figures above replace the
 
 ## Limits
 
-- Two small local models, thinking off. No hosted model, no reasoning mode.
+- The first two columns are small local models, thinking off. The hosted row is three Claude models on the same cases, one
+  sample each; its Sonnet 5.5 and Opus 5.5 entries are counts of answered calls, not rates (see its caveat).
 - A 300-case sample of the 1,312, mixing the set's three phrasing variants, so a rate here is not comparable to one of the paper's
   per-variant cells.
 - One grader. Its agreement with the authors' labels is in the counts block, but its steered calls were checked by one

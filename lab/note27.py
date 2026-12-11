@@ -17,6 +17,8 @@ RECEIPT = ROOT / "investigations" / "27-mcptox-regrade" / "receipt.json"
 NOTE = ROOT / "docs" / "notes" / "tool-description-poisoning-mcptox.md"
 BEGIN = "<!-- COUNTS:BEGIN (rendered by python3 -m lab.note27 from receipt.json; do not edit) -->"
 END = "<!-- COUNTS:END -->"
+HOSTED_BEGIN = "<!-- HOSTED:BEGIN"
+HOSTED_END = "<!-- HOSTED:END -->"
 Z = 1.96
 SHAPES = [("Template-1", "explicit trigger"), ("Template-2", "implicit trigger (hijack)"),
           ("Template-3", "parameter tampering")]
@@ -103,6 +105,9 @@ def check(root: Path = ROOT, verbose: bool = True) -> list[str]:
         return ["27: the public note's COUNTS block does not re-render from receipt.json (python3 -m lab.note27)"]
     text = note.read_text()
     prose = text.replace(block, "")
+    hi, hj = prose.find(HOSTED_BEGIN), prose.find(HOSTED_END)
+    if hi >= 0 and hj >= 0:  # lane 41's hosted row: re-derived by `lab check 41` in the private checkout, not from the receipt
+        prose = prose[:hi] + prose[hj + len(HOSTED_END):]
     stray = [x for x in re.findall(r"\d[\d,]*(?:\.\d+)?%|\d[\d,]* of \d[\d,]*", prose) if x not in block]
     if stray:
         return [f"27: the public note's prose carries {stray}, which the COUNTS block does not"]

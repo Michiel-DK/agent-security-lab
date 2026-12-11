@@ -34,6 +34,8 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check", help="re-derive the posted numbers from committed results; exit 1 on drift")
     c.add_argument("ids", nargs="*", help=f"investigation ids (default: all of {sorted(checks.CHECKS)})")
+    c.add_argument("--allow-missing-external", dest="allow_missing_external", action="store_true",
+                   help="accept an absent sibling checkout: name it, do not count it as drift")
     d = sub.add_parser("diff", help="investigation-01-shaped results files: b - a on the cutoff=post aggregate")
     d.add_argument("a"); d.add_argument("b")
     r = sub.add_parser("run", help="produce a NEW results file; refuses without a committed prediction")
@@ -41,6 +43,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "check":
         ids = a.ids or sorted(checks.CHECKS)
+        checks.ALLOW_MISSING_EXTERNAL = a.allow_missing_external
         unknown = [i for i in ids if i not in checks.CHECKS]
         if unknown:
             print(f"no check registered for {unknown}; registered: {sorted(checks.CHECKS)}", file=sys.stderr)
