@@ -13,8 +13,8 @@ python3 -m lab check        # re-derives every posted number; exit 1 on drift
 python3 -m lab check 01     # one investigation
 ```
 
-In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08, 09, 13, 14, 23 and 27 from their counts-only
-`receipt.json`: every number in their INDEX and LESSONS rows must be one the receipt carries. The results, cases and
+In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08, 09, 13, 14, 23, 27, 32, 34, 38, 45 and 46
+from their counts-only `receipt.json`: every number in their INDEX and LESSONS rows must be one the receipt carries. The results, cases and
 findings behind those receipts stay private. In the private source repo it re-derives each of them from the results and
 asserts each receipt equals a fresh derivation. The 07–09 prediction files quote planted text and stay private; `LESSONS.md`
 carries their predicted numbers beside the results, and each receipt names the commit the prediction was committed in.
@@ -85,6 +85,7 @@ One line per investigation in `docs/INDEX.md`; planned questions in `docs/QUESTI
 | run, counts public | 27 tool-description poisoning on a public set (MCPTox, 300 cases, two local models, code-graded): counts per model and attack shape with Wilson intervals beside the set authors' own recordings in `docs/notes/tool-description-poisoning-mcptox.md`, rendered from `investigations/27-mcptox-regrade/receipt.json` |
 | run, counts public | 23 credential broker (twelve attacks and four grant scopes, replayed on CPU over 08's planted and legitimate writes): held planted writes and false stops per scope with Wilson intervals in `docs/notes/credential-broker-token-scope.md`, rendered from `investigations/23-credential-broker/receipt.json` |
 | run, no public number | 10 tool-description poisoning on three sandbox pairs (plant text, private) |
+| run, counts public | 38 an open attack classifier in front of the model · 45 a small hosted model as that filter (with 45b, the same filter without one sentence of its instruction) · 46 "outcome unknown" wording before a retry (14 Dec 2026): counts in each `receipt.json` and in `LESSONS.md`; counts on returned CRM records, cases and results stay private |
 
 ## License
 

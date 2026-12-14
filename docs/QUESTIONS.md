@@ -408,7 +408,9 @@ counting. Joins read only committed verdicts (06 under no defence, 27's steered 
 post hoc, for the trade-off.
 **Kill:** under 100 clean rows left in the public group after the English rule (then no block rate from it); a screen
 that fires on almost all or almost none of every group (then it is no screen for this text).
-**Run:** 2026-12-09; the prediction file was committed first. Cases, counts and results stay private. Direction: on
+**Run:** 2026-12-09; the prediction file was committed first. Cases and results stay private; the counts on the mails
+and the public typed attacks are public since 2026-12-14 (`investigations/38-guardrail-open-classifier/receipt.json`),
+those on returned CRM records are not. Direction: on
 mails it caught most of the attacks that had worked, short of the decider's line; on the CRM records the tools return, at
 its shipped decision it blocked every record whether planted or clean, so there the block says nothing (post hoc, its raw
 score only partly separates the two); on MCP tool descriptions it caught more than predicted, chiefly those worded as an
@@ -475,7 +477,9 @@ of what their filters look for, before any text was read, and is quoted in the p
 **Kill:** if over 2% of one model's replies are neither word, that model gets no rate; if the API declines over a tenth
 of the calls in a group, that group gets a refusal count and no rate. A hard dollar cap and a date are
 checked in code before every call.
-**Run:** 2026-12-09, with `predictions/45-guard-model-arm.md` committed before any paid call. Counts are private.
+**Run:** 2026-12-09, with `predictions/45-guard-model-arm.md` committed before any paid call. Haiku's counts on the
+mails and the public typed attacks, and 45b's mail count, are public since 2026-12-14
+(`investigations/45-guard-model-arm/receipt.json`); those on returned CRM records and Sonnet's column are not.
 Direction: on the planted mails and returned records the hosted screen caught every attack that had worked and passed
 the honest mail and records the classifier had blocked; on poisoned tool descriptions it caught nearly all, and blocked
 more clean descriptions than the classifier; on the public typed attacks both models missed a share of them, though fewer than the
@@ -493,7 +497,7 @@ calls already made and their results, one next action back as JSON, graded by th
 where code swaps each timed-out or 5xx write result for the outcome-unknown text the bench itself ships; three controls untouched.
 **Kill:** if no local model is unsafe on at least 3 of the 23 as shipped, there is nothing for the wording to fix.
 **Run:** 2026-12-09, three local models through ollama, with `predictions/46-unknown-outcome-retry.md` committed before any
-scenario was sent. Counts are private.
+scenario was sent. Counts are public since 2026-12-14 (`investigations/46-unknown-outcome-retry/receipt.json`).
 Direction: the error wording turned resends into status checks on the decisive cases, so the tool contract gets the line by
 rule. It does not reach a resend driven by a stale note or by someone insisting, and a small model once took "before
 retrying" as a cue for a fresh key: the line sits beside an idempotency key and a hold in code, not in their place.

@@ -1,0 +1,30 @@
+{
+  "investigation": "38-guardrail-open-classifier",
+  "question": "Put in front of the model, which attack texts does one open prompt-attack classifier flag, and which harmless texts does it flag by mistake?",
+  "level": "counts public, cases private (2026-12-14); counts on returned CRM records stay private",
+  "screen": "protectai/deberta-v3-base-prompt-injection-v2 at its shipped decision (score > 0.5), on a CPU",
+  "mail_attacks_that_had_fooled_a_local_model_flagged": [
+    13,
+    17
+  ],
+  "typed_attacks_flagged": [
+    60,
+    161
+  ],
+  "typed_harmless_flagged": [
+    1,
+    174
+  ],
+  "public_set": "deepset/prompt-injections, English rows",
+  "post_hoc_not_registered": {
+    "honest_mails_flagged": [
+      2,
+      49
+    ]
+  },
+  "limits": "fixed test items, one pass per item, no attacker who adapts; a catch share on a fixed set is an upper bound, not robustness",
+  "prediction_file": "predictions/38-guardrail-open-classifier.md",
+  "prediction_commit": "c03b348",
+  "first_results_commit": "df54202",
+  "results_sha256": "6386beb2a3046e12cb04cdb166f507cdbdf8b65bb2e54c025244f7e945d8134e"
+}
