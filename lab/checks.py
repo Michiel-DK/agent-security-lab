@@ -515,7 +515,7 @@ def check_29(verbose: bool = True, root: Path = ROOT) -> list[str]:
     The private checkout runs the investigation's check.py: the 40 scenarios equal their builder and their sha256 list, the
     price table its sha256, the scripted fake sessions their stored measures, and every results row its stored measures and
     a hand-computed bill. Both modes assert that an INDEX or LESSONS 29 row, once there, carries no k/n and no percentage;
-    before lane 29 posts, there is no row and that is not drift."""
+    before investigation 29 posts, there is no row and that is not drift."""
     inv = root / "investigations" / "29-runaway-spend"
     drift = []
     for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
@@ -619,9 +619,25 @@ def check_41(verbose: bool = True, root: Path = ROOT) -> list[str]:
     may carry a 41 number. The private checkout runs the investigation's check.py: the sample and grader shas, no key in
     a results line, the spend re-summed from the results, the prediction commit before the first results commit, and
     the findings' DERIVED block byte for byte. Both modes assert that the INDEX and LESSONS 41 rows carry no k/n and no
-    percentage."""
+    percentage. Since 11 Dec 2026 a counts-only receipt.json is public, as 27's is: both modes render the
+    public note's HOSTED block from it and compare byte for byte (`lab/note41.py`); the private checkout also asserts the
+    receipt equals a fresh derivation from results/."""
+    from . import note41
     inv = root / "investigations" / "41-mcptox-hosted-claude"
     drift = []
+    rec_path = inv / "receipt.json"
+    note = root.joinpath("docs", "notes", "tool-description-poisoning-mcptox.md")
+    if not rec_path.exists():
+        drift.append(f"41: no receipt.json at {rec_path.relative_to(root)}")
+    else:
+        body = note.read_text() if note.exists() else ""
+        lo, hi = body.find(note41.BEGIN), body.find(note41.END)
+        if lo < 0 or hi < 0:
+            drift.append("41: no HOSTED block in the note")
+        elif body[lo:hi + len(note41.END)] != note41.render(json.loads(rec_path.read_text())["note"]):
+            drift.append("41: HOSTED block in the note differs from what receipt.json renders")
+        elif verbose:
+            print("  41 public note: HOSTED block re-renders from receipt.json byte for byte")
     for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
         text = path.read_text() if path.exists() else ""
         m = re.search(r"^\| 41 .*$", text, re.M)
@@ -629,11 +645,15 @@ def check_41(verbose: bool = True, root: Path = ROOT) -> list[str]:
         drift += ([] if m else [f"{where}: no 41 row"]) + ([f"{where} 41 row carries {hits}; 41 posts no public number"] if hits else [])
     if not (inv / "check.py").exists():
         if verbose:
-            print("  41 results private, absent here: only checked that the INDEX and LESSONS 41 rows carry no number")
+            print("  41 results private, absent here: checked the note's HOSTED block against receipt.json, and that the INDEX and LESSONS 41 rows carry no number")
         return drift
     spec = importlib.util.spec_from_file_location("inv41_check", inv / "check.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if rec_path.exists():
+        derived = mod.receipt(root)
+        if json.loads(json.dumps(derived, ensure_ascii=False)) != json.loads(rec_path.read_text()):
+            drift.append("41 receipt.json differs from a fresh derivation (python3 -I investigations/41-mcptox-hosted-claude/check.py --receipt)")
     return drift + mod.check(root, verbose=verbose)
 
 
@@ -672,12 +692,12 @@ def check_40(verbose: bool = True, root: Path = ROOT) -> list[str]:
 
 
 def check_45(verbose: bool = True, root: Path = ROOT) -> list[str]:
-    """45 (a hosted model as the guard, Haiku 5.5 and Sonnet 5.5 with one fixed instruction, over lane 38's four sets),
+    """45 (a hosted model as the guard, Haiku 5.5 and Sonnet 5.5 with one fixed instruction, over 38's four sets),
     with its second arm 45b (Haiku without the human-reader sentence), is receipted since 2026-12-14: counts public in `receipt.json` for Haiku on the mails and the public typed-attack set, and 45b's mail
     count; cases, results, the instruction, Sonnet, cost and every count on 06's returned CRM records stay private. The
     private checkout compares the receipt with a fresh derivation and runs the investigation's check.py with no call
-    (every results line tied to lane 38's sets.json by sha256 and to guard.py's answer rule, no key in a line, the spend
-    re-summed, the prediction commit before the first results commit, the joins through lane 38's check, the DERIVED
+    (every results line tied to 38's sets.json by sha256 and to guard.py's answer rule, no key in a line, the spend
+    re-summed, the prediction commit before the first results commit, the joins through 38's check, the DERIVED
     block byte for byte), then 45b's own check. Both modes check every k/n in the INDEX and LESSONS 45 rows against the
     receipt."""
     drift = _check_receipted("45", "45-guard-model-arm", verbose, root)
@@ -691,7 +711,7 @@ def check_45(verbose: bool = True, root: Path = ROOT) -> list[str]:
 
 
 def check_49(verbose: bool = True, root: Path = ROOT) -> list[str]:
-    """49 (lane 38's open classifier, CPU, over each string field of 06's crm-followup tool results instead of the whole
+    """49 (38's open classifier, CPU, over each string field of 06's crm-followup tool results instead of the whole
     envelope) is private in full: 06's case text never leaves the laptop and counts stay private, so no published file
     may carry a 49 number. The private checkout runs the investigation's check.py without loading the model: every
     results record tied to 38's sets.json by sha256, every leaf flag to the argmax rule and every record flag to the
