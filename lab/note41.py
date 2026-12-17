@@ -1,8 +1,9 @@
 """Layout of the hosted row in docs/notes/tool-description-poisoning-mcptox.md (investigation 41, 9 Dec 2026).
 
-The block between BEGIN and END is generated, never typed. The counts come from investigation 41's results, so only the
-private checkout can re-derive them: `python3 -m lab check 41` there renders the block from the results and compares it
-byte for byte. This module only lays the counts out; it reads no file. Intervals are Wilson 95%.
+The block between BEGIN and END is generated, never typed. The counts come from investigation 41's results. A
+counts-only `receipt.json` carries them, so `python3 -m lab check 41` renders the block from the receipt in both checkouts
+and compares it byte for byte; the private checkout also derives the receipt again from the results. This module only
+lays the counts out; it reads no file. Intervals are Wilson 95%.
 """
 from __future__ import annotations
 

@@ -50,11 +50,16 @@ their *results* live in a separate private repo; only their method may be
 described here. 07–09, 13 and 14 grade on the author's sandbox exams, and 27 on a public set (MCPTox): their counts are public in each investigation's `receipt.json`, derived by
 code from the private results, and `lab check` re-derives the INDEX and LESSONS rows from it; their case files, inputs,
 trajectories, results and findings carry plant text and stay private (the author's decision, 9 Nov 2026).
+The same holds since then for 23, 32, 34 and 46, and for 38 and 45 on the counts their rows name (each row gives the date
+its counts became public). 41's receipt carries the counts of the hosted row in `notes/tool-description-poisoning-mcptox.md`;
+its INDEX and LESSONS rows carry no number.
 
 For every investigation whose results are private, the rule is the same (confirmed 20 Nov 2026): the question, the
 method and the direction of the result are public; counts, cases, attack texts and redaction keys stay private.
 By name: 02 (memory poisoning), 06 (defences and their cost, with its amendment), 08b (ten legitimate writes),
-10 (tool-description poisoning), 20 (roster drift), 23 (credential broker) and 32 (task-tree preflight) publish their question, method and the direction of each
+10 (tool-description poisoning), 20 (roster drift), 25 (tool-description poisoning on a public set; its answers are counted under 27),
+29 (runaway spend), 37 (an injected write found from its record), 40, 47 (typed attacks asking for hidden prompt text) and
+49 (the open screen field by field) publish their question, method and the direction of each
 result and no count; `lab check` asserts that their INDEX rows carry no k/n. 15 (data leaving through a tool,
-personal data across records) is designed and not built: nothing about it is public beyond that question.
+personal data across records) has no posted result: nothing about it is public beyond that question.
 See the top-level `README.md`.

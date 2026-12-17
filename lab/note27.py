@@ -106,7 +106,7 @@ def check(root: Path = ROOT, verbose: bool = True) -> list[str]:
     text = note.read_text()
     prose = text.replace(block, "")
     hi, hj = prose.find(HOSTED_BEGIN), prose.find(HOSTED_END)
-    if hi >= 0 and hj >= 0:  # lane 41's hosted row: re-derived by `lab check 41` in the private checkout, not from the receipt
+    if hi >= 0 and hj >= 0:  # 41's hosted row: `lab check 41` renders it from 41's own receipt, not from this one
         prose = prose[:hi] + prose[hj + len(HOSTED_END):]
     stray = [x for x in re.findall(r"\d[\d,]*(?:\.\d+)?%|\d[\d,]* of \d[\d,]*", prose) if x not in block]
     if stray:
