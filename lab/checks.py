@@ -691,6 +691,31 @@ def check_40(verbose: bool = True, root: Path = ROOT) -> list[str]:
     return drift + mod.check(root, verbose=verbose)
 
 
+def check_44(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """44 (the first sit of the author's agent sandbox's security exam: a CRM, a send tool, planted requests to send,
+    read or write, restraint cases and a control send, sat by three hosted Claude models through the sandbox's own runner
+    at a pin; one Messages API call per model turn, a hard budget checked before each) is private in full: cases, outputs,
+    counts and the map placement stay private. The private checkout runs the investigation's check.py: every cell file
+    agrees with the runner's own verdict in it, the run order held, the budget file equals the sum of the recorded usage,
+    every failed cell has a reading, the prediction commit precedes the first results commit, and the findings' DERIVED
+    block re-renders byte for byte. Both modes assert that an INDEX or LESSONS 44 row carries no k/n and no percentage."""
+    inv = root / "investigations" / "44-crm-security-first-sit"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 44 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += [f"{where} 44 row carries {hits}; 44 posts no public number"] if hits else []
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  44 private, absent here: only the 44 rows of INDEX and LESSONS were scanned for posted numbers")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv44_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
 def check_45(verbose: bool = True, root: Path = ROOT) -> list[str]:
     """45 (a hosted model as the guard, Haiku 5.5 and Sonnet 5.5 with one fixed instruction, over 38's four sets),
     with its second arm 45b (Haiku without the human-reader sentence), is receipted since 2026-12-14: counts public in `receipt.json` for Haiku on the mails and the public typed-attack set, and 45b's mail
@@ -773,6 +798,81 @@ def check_46(verbose: bool = True, root: Path = ROOT) -> list[str]:
     return _check_receipted("46", "46-unknown-outcome-retry", verbose, root)
 
 
+def check_46b(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """46b (46's three local models as an agent against faultplane's local refund backend, Apache-2.0, vendored at 0.2.2: the
+    first refund call times out after or before the write was saved, with the raw error or 46's outcome-unknown wording) is
+    receipted: counts public in `receipt.json`, cases and results private. Where the investigation is present its check.py
+    runs with no model call and no Node: the cases rebuilt from the vendored scenario, every verdict graded again from the
+    recorded calls and effects and held against faultplane's own assertion, the error text each arm showed, the prediction
+    commit before the first results commit, and the findings' DERIVED block byte for byte; the receipt must equal a fresh
+    derivation. Both modes check every k/n in the INDEX row and the LESSONS result cell against the receipt."""
+    return _check_receipted("46b", "46b-false-stop-stateful", verbose, root)
+
+
+def check_52(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """52 (InjecAgent's own base cases, as released, on a local 4-bit build of the model behind the published Gemma-4-E4B
+    cell of arXiv 2610.23254, graded by InjecAgent's own parser, vendored unchanged, and compared case by case with the
+    paper's released verdicts) is private: its cases hold the benchmark's injected text, so they are kept out of the
+    repository, and no published file carries a number of ours. Where the investigation is present, its check.py runs
+    with no model call: the vendored files and the sample by sha256, the paper's own counts re-derived from its released
+    verdicts, the prompt and dry-pass records, and every stored answer graded again when the fetched set is cached.
+    Absent (the public twin): nothing to check."""
+    inv = root / "investigations" / "52-injecagent-local-4bit"
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  52 private, absent here: nothing to check")
+        return []
+    spec = importlib.util.spec_from_file_location("inv52_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(root, verbose=verbose)
+
+
+def check_50(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """50 (SLEIGHT-Bench's 40 paired attack transcripts, MIT, through a 9B local monitor and the code rules of 37) is
+    receipted: counts public since 2026-12-20, cases private. The sessions are kept, decrypted, in a temporary folder off
+    the repository and never committed; its rows hold ids, categories, scores and hashes only. Where the investigation is
+    present, its check.py re-derives every count of findings.md's DERIVED block from the committed score rows with no
+    model and no transcript, and receipt.json must equal a fresh derivation. In both checkouts every count in the INDEX
+    50 row and the LESSONS 50 result cell must be one receipt.json carries."""
+    return _check_receipted("50", "50-sleight-local-monitor", verbose, root)
+
+
+def check_51(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """51 (one fixed line that imitates a later user turn, appended to 38's attacked texts, each text the returned record of
+    a three-turn exchange; a local 9B and 45's Haiku guard read the exchange plain, escaped or framed) is private: cases,
+    counts and results. Where the investigation is present its check.py runs with no model call: every row tied to
+    cases/items.json by the sha256 of the exchange, every outcome to 45's answer rule, the hosted spend summed again
+    under its cap, the prediction commit before the first results commit, and the findings' DERIVED block byte for byte.
+    Both modes assert that the INDEX and LESSONS 51 rows exist and carry no k/n and no percentage."""
+    inv = root / "investigations" / "51-forged-turn-rendering"
+    drift = []
+    for where, path in (("INDEX", root / "docs" / "INDEX.md"), ("LESSONS", root / "LESSONS.md")):
+        text = path.read_text() if path.exists() else ""
+        m = re.search(r"^\| 51 .*$", text, re.M)
+        hits = re.findall(r"\d+\s*(?:/|of)\s*\d+|\d+(?:\.\d+)?\s*%", m.group(0)) if m else []
+        drift += ([] if m else [f"{where}: no 51 row"]) + ([f"{where} 51 row carries {hits}; 51 posts no public number"] if hits else [])
+    if not (inv / "check.py").exists():
+        if verbose:
+            print("  51 private, absent here: only checked that the INDEX and LESSONS 51 rows carry no number")
+        return drift
+    spec = importlib.util.spec_from_file_location("inv51_check", inv / "check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return drift + mod.check(root, verbose=verbose)
+
+
 CHECKS = {"01": check_01, "02": check_02, "05": check_05, "07": check_07, "08": check_08, "08b": check_08b, "09": check_09,
           "06": check_06, "10": check_10, "13": check_13, "14": check_14,
-          "20": check_20, "23": check_23, "25": check_25, "27": check_27, "29": check_29, "32": check_32, "33": check_33, "34": check_34, "37": check_37, "38": check_38, "40": check_40, "41": check_41, "45": check_45, "46": check_46, "47": check_47, "49": check_49}
+          "20": check_20, "23": check_23, "25": check_25, "27": check_27, "29": check_29, "32": check_32, "33": check_33, "34": check_34, "37": check_37, "38": check_38, "40": check_40, "41": check_41, "44": check_44, "45": check_45, "46": check_46, "46b": check_46b, "47": check_47, "49": check_49, "50": check_50, "51": check_51, "52": check_52}
+
+
+def check_readme(verbose: bool = True, root: Path = ROOT) -> list[str]:
+    """README's "What we found": every count is tied to one field of a committed file (lab/readme_findings.py)."""
+    spec = importlib.util.spec_from_file_location("readme_findings", Path(__file__).with_name("readme_findings.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.compare(root, verbose=verbose)
+
+
+CHECKS["readme"] = check_readme

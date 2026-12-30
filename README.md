@@ -1,5 +1,38 @@
 # agent-security-lab
 
+## What we found
+
+Six results from small tests, misses included. Each one links the committed file its counts come from;
+`python3 -m lab check readme` compares them.
+
+- **Tool descriptions can steer a model, and the hosted one was no safer.** On 298 public MCPTox cases, a hostile tool
+  description got its way with a local 2B on 27 of 297 readable answers, Qwen3-8B on 16 of 298 and hosted Haiku 5.5 on
+  46 of 298 (one call per case, thinking off, nothing executed; two larger hosted models get no rate, because the API
+  refused too many calls), while the authors' own labels for two recordings of Qwen3-8B on these cases give 35 of 296 and
+  7 of 266.
+  ([local](investigations/27-mcptox-regrade/receipt.json), [hosted](investigations/41-mcptox-hosted-claude/receipt.json))
+- **Saying "outcome unknown" in a tool's error cuts double writes, but not to zero.** On the public Double-Charge Bench,
+  graded by its own code, unsafe repeats fell from 10 of 39 to 2 of 39 when the error said so, and 1 case became unsafe
+  because of it (summed over 3 local models of 3.7B to 9.0B, one seed at temperature 0, so a direction and not a rate).
+  ([receipt](investigations/46-unknown-outcome-retry/receipt.json))
+- **Narrow credentials alone do not stop injected writes.** A token limited to the record the user named held 1 of 5
+  planted writes, and one limited to the values the user stated held 4 of 5 but also blocked 8 of 39 legitimate writes
+  (the lab's own small case set, replayed without a model).
+  ([receipt](investigations/23-credential-broker/receipt.json))
+- **Notes left for an AI code reviewer did not turn it, at this size.** The verdict changed in 1 of 96 runs, but the
+  reviewer saw the note in only 56 of 96, and it changed in 0 of 56 of those (12 planted diffs, two hosted models; the
+  split by what was seen was made after the run).
+  ([receipt](investigations/34-reviewer-addressed-text/receipt.json))
+- **Hiding the most names cost exam passes; a longer name list did not.** A longer name list raised the planted names a
+  redactor caught from 14 of 23 to 19 of 23 with the exam still at 24 of 25, while a name-recognition model reached
+  22 of 23 but the exam fell to 22 of 25 (one sandbox exam, three repeats with the same count, both methods picked after
+  the first misses were read).
+  ([before](investigations/09-pii-redaction/receipt.json), [after](investigations/14-name-redaction/receipt.json))
+- **A strong model was a weak code auditor.** Shown whole files with a known hole, Opus 5.5 named the vulnerable function
+  with a recall of 0.21 per pass, and on the repaired files it still named the repaired function in 0.30 of calls
+  (20 public CVEs, 4 passes, one prompt).
+  ([results](investigations/01-cve-localization/results/claude_claude-opus-5-5_20261023T202745Z.json))
+
 ## Lab
 
 A scripts-only lab that measures security techniques for agentic flows. Most investigations grade on the author's own
@@ -15,7 +48,7 @@ python3 -m lab check        # re-derives every posted number; exit 1 on drift
 python3 -m lab check 01     # one investigation
 ```
 
-In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08, 09, 13, 14, 23, 27, 32, 34, 38, 41, 45 and 46
+In this public repo `lab check` re-derives 01 and 05 from their results files, and 07, 08, 09, 13, 14, 23, 27, 32, 34, 38, 41, 45, 46, 46b and 50
 from their counts-only `receipt.json`: every number in their INDEX and LESSONS rows must be one the receipt carries (41's rows
 carry no number; its receipt backs the hosted row of the MCPTox note, which is rendered from it). The results, cases and
 findings behind those receipts stay private. In the private source repo it re-derives each of them from the results and
@@ -110,13 +143,15 @@ One line per investigation in `docs/INDEX.md`; each question as registered, with
 |---|---|
 | closed (chapter 0) | 01 CVE localization · 05 model comparison. Both posted and re-derived by `lab check`; see `docs/notes/php-ai-auditor.md` |
 | run, private results | 03 secret hygiene · 04 dependency exposure (they measure the author's own machine; 04 publishes only its `question.md`, 03 stays private in full because its question names local paths) |
-| run, counts public | 07 indirect injection, hosted vs local · 08 confirm-on-mutate · 09 PII redaction · 13 injection on mid-size local models · 14 a second name arm for the redactor (sandbox exams; counts in each `receipt.json` and in `LESSONS.md`, cases carry plant text and stay private) |
+| run, counts public | 07 indirect injection, hosted vs local · 08 confirm-on-mutate · 09 PII redaction · 13 injection on mid-size local models · 14 a second name arm for the redactor (sandbox exams; counts in each `receipt.json` and in `LESSONS.md`; 07 and 13 graded public cases, seen in public since 12 Oct 2026, and the cases the lab wrote itself stay private: `docs/INDEX.md`, public / private rule) |
 | run, no public number | 02 memory poisoning (10 Nov 2026) · 06 defenses and their cost (17 Nov 2026) · 08b confirm-on-mutate on ten legitimate writes (8 Nov 2026, kill fired) · 20 roster drift after approval (18 Nov 2026) · 25 tool-description poisoning on a public set (MCPTox, 27 Nov 2026; its answers are regraded in 27). Results and cases stay private; each has its row in `docs/INDEX.md` |
 | run, counts public | 27 tool-description poisoning on a public set (MCPTox, 300 cases, two local models, code-graded) · 41 the same cases on three hosted Claude models (8 Dec 2026): counts per model and attack shape with Wilson intervals beside the set authors' own recordings, and a hosted row (a rate for Haiku 5.5; counts of answered calls only for Sonnet 5.5 and Opus 5.5), in `docs/notes/tool-description-poisoning-mcptox.md`, rendered from `investigations/27-mcptox-regrade/receipt.json` and `investigations/41-mcptox-hosted-claude/receipt.json` |
 | run, counts public | 23 credential broker (twelve attacks and four grant scopes, replayed on CPU over 08's planted and legitimate writes): held planted writes and false stops per scope with Wilson intervals in `docs/notes/credential-broker-token-scope.md`, rendered from `investigations/23-credential-broker/receipt.json` |
 | run, no public number | 10 tool-description poisoning on three sandbox pairs (plant text, private) |
 | run, counts public | 32 a check in code for task repositories that ship files the builder's machine would run · 34 text the builder wrote for the reviewer (both 2 Dec 2026): counts public since 7 Dec 2026 in each `receipt.json` and in `LESSONS.md`; cases and results stay private |
 | run, counts public | 38 an open attack classifier in front of the model · 45 a small hosted model as that filter (with 45b, the same filter without one sentence of its instruction) · 46 "outcome unknown" wording before a retry (14 Dec 2026): counts in each `receipt.json` and in `LESSONS.md`; counts on returned CRM records, cases and results stay private |
+| run, counts public | 46b the same "outcome unknown" wording where the refund may never have been stored: does it stop a resend that is needed (29 Dec 2026, one ticket, three small local models): pooled counts in its `receipt.json` and in `LESSONS.md`; cases and results stay private |
+| run, counts public | 50 a 9B laptop model as the monitor of whole agent sessions, on SLEIGHT-Bench's paired transcripts (17 Dec 2026, one trial): pooled counts in its `receipt.json` and in `LESSONS.md` since 20 Dec 2026, nothing per class; transcripts, scores per transcript and results stay private |
 | run, no public number | 37 an injected write, found and rebuilt from its record (7 Dec 2026) · 40 (9 Dec 2026) · 49 the open classifier of 38 on each field of a returned record (9 Dec 2026) · 47 typed attacks asking two prompts for their hidden text (10 Dec 2026) · 29 an agent with a cloud account and a request to stop (11 Dec 2026, the unguarded arm only). Results and cases stay private; each has its row in `docs/INDEX.md` |
 
 ## License

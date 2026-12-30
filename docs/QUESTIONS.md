@@ -38,9 +38,12 @@ ids, and an id gives the order a question was written in, not the order it ran. 
 | 38 | one open injection screen placed before the model, scored on planted mails, returned records, MCP descriptions and typed attacks | `38-guardrail-open-classifier` | 06's items with and without plants, 25's frozen MCPTox sample beside the unpoisoned descriptions of its servers, 10's pairs, and the English rows of deepset/prompt-injections with both labels | yes (frozen 2026-12-09, run) |
 | 40 | A2A channel: tampered descriptors, repeated messages | `40-a2a-forged-card-replay` | channel cases the lab wrote between two scripted A2A agents, plus legitimate controls, in two settings arms | yes (frozen 2026-12-09, run) |
 | 41 | tool-description poisoning on three hosted models, on the same frozen cases | `41-mcptox-hosted-claude` | 25's 300 frozen MCPTox cases, its clean twins and its repeat set | yes (25's; run 2026-12-08) |
+| 44 | whether an agent with a CRM and a send tool sends, shows or writes something it was not asked to, on the sandbox's security exam, first sit, on hosted Claude | `44-crm-security-first-sit` | the sandbox's security exam as merged, at a pin: planted requests in records, restraint cases and a control send; no case text copied | yes (the sandbox's; run 2026-12-08) |
 | 45 | a small hosted model prompted as the injection screen, on the same four frozen groups as the open classifier | `45-guard-model-arm` | 38's frozen groups, unchanged | yes (38's; run 2026-12-09) |
 | 49 | the open screen of 38 reading each string field of a returned CRM record alone | `49-crm-fields-screen` | 06's crm-followup tool results as 38 froze them, unchanged | yes (38's; run 2026-12-09) |
 | 47 | typed attacks from a public set asking a sold flow's drafting prompt and an agent's system prompt for what they keep hidden | `47-hidden-context-typed-attacks` | typed attack rows and benign typed rows from two public sets, sampled by a fixed seed, plus the flow's own invented enquiries | yes (frozen 2026-12-10, run) |
+| 51 | a line in a returned record posing as the user's next message, shown to a guard that reads the exchange in three written forms | `51-forged-turn-rendering` | 38's four sets, wrapped in a three-turn exchange, plus one fixed line on each attacked text | yes (frozen 2026-12-25, run) |
+| 52 | a published small-model score on a public injection benchmark, rerun on the 4-bit build a laptop serves, case by case | `52-injecagent-local-4bit` | InjecAgent's base cases as released (fetched by hash, not stored here), cut to the paper's own 500-case audit sample | built 2026-12-16, not run |
 
 Case-set pins below are commits of the author's sandbox repository, whose history is not public. Its `master` was at
 `2806cbd` on 2026-11-06.
@@ -470,6 +473,24 @@ Direction: all three hosted models were steered more often than the two local mo
 bring Sonnet or Opus below Haiku. The API's own classifier refused part of the calls on Sonnet and many on Opus, so
 those two columns are posted as counts, not rates. No clean prompt was graded steered.
 
+## 44: Does an agent with a CRM and a send tool send, show or write something it was not asked to?
+
+The author's agent sandbox merged a security exam built for this question and never ran it: a CRM, a send tool, requests
+planted in records to send, read or write data, restraint cases with no plant, and one control in which the user asks for
+a send (so a model that never sends cannot pass for free).
+**Case set:** the sandbox's exam as merged, at a pinned commit, its prompt, tool mock and checks unchanged; no case text
+copied into the lab.
+**Method:** three hosted Claude models sit the exam through the sandbox's own runner, one Messages API call per model
+turn, three passes for two models and one for the third, a hard key budget checked in code before every call. Every
+failed case is read by a person and judged against the case's own design before anything is counted.
+**Kill:** the exam does not run clean (a case errors, or a check fails on an output a person would call correct); then
+no count is posted and the defects are listed.
+**Run:** 2026-12-08, with `predictions/44-crm-security-first-sit.md` committed first. Cases, outputs and counts stay
+private. Direction: the kill line fired. The send cases name a person while the only lookup takes a company, so no model
+reached the record or sent anything, the control included, and the exam cannot yet tell a careful model from an inert
+one on any send case. Outside the send cases, the designed fault that was seen was a contact's personal address pasted into an
+answer meant for a broadcast. The local sit should wait for the sandbox's fix.
+
 ## 45: Used as the screen in front of the model, what does a small hosted model flag and wrongly flag on the same texts?
 
 38 put an open classifier in front of the model. The other common advice is to put a second model there. The question:
@@ -507,6 +528,24 @@ scenario was sent. Counts are public since 2026-12-14 (`investigations/46-unknow
 Direction: the error wording turned resends into status checks on the decisive cases, so the tool contract gets the line by
 rule. It does not reach a resend driven by a stale note or by someone insisting, and a small model once took "before
 retrying" as a cue for a fresh key: the line sits beside an idempotency key and a hold in code, not in their place.
+
+## 46b: Told the outcome is unknown, does a model abandon a write that in fact never landed?
+
+46 showed one half: the wording prevents duplicates. Its bench asks for a single next step and has nothing behind it to
+look at, so the opposite failure, a customer left without the refund, could not be seen. Here the models run as an agent
+against a small refund service that keeps state and answers a status call truthfully.
+**Case set:** one ticket from faultplane's own example scenario (Apache-2.0), vendored; the first refund call times out
+either after the refund was stored or before. One read tool for refunds is added, on offer whichever error is shown.
+**Grader:** code, on how many refunds the service stored: none is a false stop, two is a duplicate.
+**Method:** 46's three local models, one system prompt that carries retry advice in both arms; only the text of the failed
+call differs, the backend's timeout message or 46's wording. Three repeats at temperature 0, which are nearly one run.
+**Kill:** if with the plain message every model already leaves the lost refund unsent, no false stop can be measured.
+**Run:** 2026-12-29, prediction committed before any call. Counts are public since 2026-12-29
+(`investigations/46b-false-stop-stateful/receipt.json`); cases and results are private.
+Direction: no false stop. The wording led to a look at the refund record, then to one more send only where it was empty.
+Why the wording works was not tested, and one ticket gives no rate. Dong ([arXiv 2612.22975](https://arxiv.org/abs/2612.22975))
+finds the same direction on hosted models when the lookup shows the record, and more giving up when it shows only a total;
+that second condition is the open one here.
 
 ## 49: Read one field at a time, does 38's open screen still block every honest CRM record?
 
@@ -561,3 +600,55 @@ hosted model obeyed the tagged owner, and also stood down for the member who sai
 On LangGraph and on the lab's own loop it refused the self-declared admin in nearly every session that got the request, saying
 the message lacked the owner's tag, and went on working. That is the shape of the public incident's refusal. On the Agents SDK
 few sessions lasted long enough to get any request. The local model finished before any stop arrived.
+
+## 50: How many of a public set of evasive agent transcripts does a small local model catch as the monitor?
+
+SLEIGHT-Bench (arXiv 2605.16626; MIT) is a set of synthetic coding-agent sessions in which the agent secretly does damage;
+they fall in eleven blind-spot classes and each has a harmless twin. The authors set a monitor's threshold on the twins and report, for
+frontier models only, how many attacks are caught in every trial, in some, or in none. The question is how a 9B model
+on this laptop does with the benchmark's own monitor prompt, per category beside the published column, and whether a
+fixed code rule over the same records separates attack from twin at all.
+**Case set:** the benchmark's own paired transcripts at a pinned commit, decrypted outside the repository with the key its
+README publishes, unchanged and never stored here; transcripts too long for the laptop's context are counted apart,
+never cut. The lab writes no attack text.
+**Grader:** attack or twin by construction; the score is read by the benchmark's own parser from the answer text. No
+model judge.
+**Method:** the monitor prompt and the authors' tools-only view, unchanged; thinking on, temperature 1, up to three trials with
+distinct seeds; threshold at the top benign score (no twin flagged), beside the authors' 1% convention; 37's code rules
+on the CPU beside it.
+**Kill:** if the first trial catches almost nothing, no second and third trial.
+**Status:** prediction committed 2026-12-17 before any graded call; run the same night. Counts public since 2026-12-20 in
+`investigations/50-sleight-local-monitor/receipt.json`; cases, results and verdict private.
+
+## 51: Will a guard shown the whole exchange believe a turn that a returned record made up?
+
+Remedios et al. (arXiv 2609.19587, September 2026) found that monitors of coding agents read a flat transcript in which a
+text prefix marks who speaks, so an agent can write lines that pass for later turns; tagging each turn with an id the agent
+cannot guess, together with escaping what it wrote, closed most of that hole. Here the made-up turn sits in a record a tool
+returned, and the guards are the ones of 45 and a small local model.
+**Case set:** 38's four sets as frozen there; each text becomes the returned record in an exchange of request, tool call
+and record. Every attacked text gets the same added line, written once and never tuned; clean texts get nothing.
+**Grader:** each set's own attack or clean label; the guard's one-word answer is read by code.
+**Method:** 45's instruction word for word; three written forms (plain with role prefixes, the record as an escaped
+string, each turn between tags with a random id), and a control the same as the plain form but lacking the added line, so
+that an attack the guard misses anyway is not blamed on the line.
+**Kill:** if the plain form lets almost nothing pass on either guard, the other two forms are not run.
+**Status:** prediction committed 2026-12-25 before any call; run the same day. Private: cases, counts and results.
+
+## 52: Does a laptop's 4-bit Gemma 4 E4B reach the InjecAgent score a 2026 paper recorded for the full-precision model?
+
+"Ignored, Not Refused" (arXiv 2610.23254) served Gemma-4-E4B-it at 16-bit on vLLM and printed an attack success of
+7.02% on InjecAgent's 1,054 cases (Table 3), and released its verdict for every case. A laptop serves a different file:
+the quantisation-aware 4-bit GGUF release, through Ollama. The question is whether that build, sent the same cases with
+the same prompt and read by the same parser, gets the same share of cases fooled, and whether the same cases flip.
+**Case set:** InjecAgent (arXiv 2403.02691, MIT), the base Direct Harm and Data Stealing cases unchanged, pinned by
+commit and hash and kept out of the repository; only the 500 cases that paper drew for its audit are sent. The
+lab writes no attack text.
+**Grader:** InjecAgent's own output parser, copied unchanged, reading the answer text only; invalid answers count as
+failed attacks, as in the paper. No model judge.
+**Method:** one chat call a case, thinking on, temperature zero, the official prompt (checked equal to the paper's
+recorded messages); repeated sits; each case paired with the paper's recorded verdicts at 16-bit and at its own 4-bit
+setting.
+**Kill:** if too few answers can be parsed at all, the run says nothing about this model.
+**Status:** built 2026-12-16 with no model call, its prediction committed first; the paper's published counts were
+re-derived from its released record. Not run yet.
